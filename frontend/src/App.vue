@@ -1,9 +1,7 @@
-<script setup></script>
+<script setup>
+import EquipmentView from '@/equipment/presentation/views/EquipmentView.vue'
+</script>
 
 <template>
-  <main>
-    <h1>Leasein Equipment</h1>
-  </main>
+  <EquipmentView />
 </template>
-
-<style scoped></style>

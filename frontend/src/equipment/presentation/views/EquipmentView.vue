@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted } from 'vue'
+import { defineAsyncComponent, onMounted } from 'vue'
 import { useEquipmentStore } from '../../application/equipment.store.js'
 import CodeFilter from '../components/CodeFilter.vue'
-import EquipmentTable from '../components/EquipmentTable.vue'
+
+const EquipmentTable = defineAsyncComponent(() => import('../components/EquipmentTable.vue'))
 
 const store = useEquipmentStore()
 onMounted(store.loadEquipment)
