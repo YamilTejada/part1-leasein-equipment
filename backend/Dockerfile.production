@@ -6,6 +6,11 @@ ENV APP_ENV=production APP_DEBUG=false COMPOSER_ALLOW_SUPERUSER=1
 RUN install-php-extensions pdo_pgsql zip opcache \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
+# Render uses port 8080 and does not grant the capability for privileged ports.
+RUN if [ -n "$(getcap /usr/local/bin/frankenphp)" ]; then \
+        setcap -r /usr/local/bin/frankenphp; \
+    fi
+
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 
