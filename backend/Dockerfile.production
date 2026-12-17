@@ -1,0 +1,20 @@
+FROM composer:2 AS composer
+FROM dunglas/frankenphp:1-php8.4-bookworm
+
+ENV APP_ENV=production APP_DEBUG=false COMPOSER_ALLOW_SUPERUSER=1
+
+RUN install-php-extensions pdo_pgsql zip opcache \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+WORKDIR /app
+
+COPY composer.json composer.lock ./
+RUN --mount=type=cache,target=/root/.composer/cache \
+    composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+
+COPY . .
+RUN composer dump-autoload --no-dev --no-interaction --classmap-authoritative
+
+EXPOSE 8080
+CMD ["/bin/sh", "/app/docker/start-production.sh"]
