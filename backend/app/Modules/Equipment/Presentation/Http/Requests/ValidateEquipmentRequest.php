@@ -8,7 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ValidateEquipmentRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    /**
+     * Apply the application batch limit and domain length limit at the HTTP boundary.
+     *
+     * @return array<string, list<string>>
+     */
     public function rules(): array
     {
         return [
