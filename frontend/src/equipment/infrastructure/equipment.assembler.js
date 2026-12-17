@@ -7,11 +7,12 @@ import { Equipment } from '../domain/equipment.entity.js'
  * @property {string} cliente
  * @property {string} tipo
  * @property {string} estado
- * @property {string} fecha_entrega
+ * @property {string} fecha_entrega Calendar date in YYYY-MM-DD format.
  */
 
 /**
- * Map the Spanish API fields to the frontend domain model.
+ * Translate the public API fields to the frontend domain model.
+ * Keep delivery dates as calendar strings so time zones cannot shift the displayed day.
  *
  * @param {EquipmentResource} resource
  * @returns {Equipment}

@@ -11,14 +11,18 @@ import { getEquipment, validateEquipmentCodes } from '../infrastructure/equipmen
 export const useEquipmentStore = defineStore('equipment', () => {
   /** @type {import('vue').Ref<import('../domain/equipment.entity.js').Equipment[]>} */
   const equipment = ref([])
-  /** @type {import('vue').Ref<import('../infrastructure/equipment-api.js').CodeValidationResult | null>} */
+  /**
+   * Last successful validation. Null shows the full inventory.
+   * A result with no found fragments intentionally shows an empty table.
+   *
+   * @type {import('vue').Ref<import('../infrastructure/equipment-api.js').CodeValidationResult | null>}
+   */
   const validation = ref(null)
   const loading = ref(false)
   const validating = ref(false)
   const loadError = ref('')
   const validationError = ref('')
 
-  // A null result means no batch filter. An applied batch with zero matches yields no rows.
   const visibleEquipment = computed(() => {
     return validation.value
       ? filterEquipmentByCodes(equipment.value, validation.value.found)
@@ -41,9 +45,10 @@ export const useEquipmentStore = defineStore('equipment', () => {
   }
 
   /**
-   * Apply results only after server validation succeeds so errors preserve the last applied filter.
+   * Check the same limits as Laravel after trimming and removing blank lines.
+   * Update the applied filter only after server validation succeeds.
    *
-   * @param {string} text Raw textarea content.
+   * @param {string} text Raw textarea content, with one fragment per line.
    */
   async function applyCodeFilter(text) {
     if (validating.value) return
