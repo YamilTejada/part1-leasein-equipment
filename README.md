@@ -102,6 +102,18 @@ Run this acceptance exercise in the browser with the PostgreSQL demo data:
 3. Enter `Andes` in the **Cliente** column filter. The table shows `EQ001` and `EQ-A18`.
 4. Click **Limpiar** next to the paste form. The **Cliente** filter remains active and the table also shows `MN-312`. Clear the column filters to return to the full inventory.
 
+## Deploy to Render
+
+The root `render.yaml` defines a Vue static site, a Laravel Docker web service, and Render Postgres. Use the sample inventory for the public demo. Render's free API may take about a minute to wake after an idle period, and the free database expires after 30 days.
+
+1. Publish `main` to GitHub after merging the release. In Render, choose **New → Blueprint**, connect this repository, and select `main`. The Blueprint uses `backend/Dockerfile.production` for the API and publishes `frontend/dist` for Vue.
+2. From `backend/`, run `php artisan key:generate --show`. Enter the generated value in Render as the API's `APP_KEY`. Keep the same key across deployments. Render injects the private PostgreSQL connection as `DB_URL`. Startup runs migrations and inserts the demo seed without overwriting existing equipment.
+3. Set the API's `CORS_ALLOWED_ORIGINS` to the public Vue origin, for example `https://leasein-equipment-web.onrender.com`, without a trailing slash. Set the static site's `VITE_API_BASE_URL` to the public Laravel URL ending in `/api`, for example `https://leasein-equipment-api.onrender.com/api`. Use the assigned URLs shown in the Render dashboard. If a hostname differs from the example, update the corresponding variable and redeploy. Vite reads its URL at build time.
+4. Open `/up` on the public API and confirm it returns HTTP 200. Then open `/api/equipos` and confirm it returns 12 records. Open Vue in a private browser window and repeat the acceptance exercise above. If the API is asleep, wait for it to wake and retry.
+5. Add the verified Vue and API URLs to this README after deployment. Share the public Vue URL and the GitHub repository with the reviewer.
+
+Before pushing, include the three `.env.example` templates and both dependency lockfiles. Keep actual `.env` files, secrets, `vendor/`, `node_modules/`, and `.idea/` out of Git.
+
 ## Architecture and Development Conventions
 
 The project applies **Domain-Driven Design (DDD)** in a modular monolith, with **Equipment** as the bounded context. Laravel organizes it under `backend/app/Modules/Equipment/`. Vue mirrors the same separation under `frontend/src/equipment/`.
