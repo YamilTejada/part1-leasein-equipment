@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: leasein-equipment-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile.production
+    healthCheckPath: /up
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: leasein-equipment-db
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: SEED_EXAMPLE_DATA
+        value: "true"
+
+  - type: web
+    name: leasein-equipment-web
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: VITE_API_BASE_URL
+        sync: false
+
+databases:
+  - name: leasein-equipment-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    ipAllowList: []
